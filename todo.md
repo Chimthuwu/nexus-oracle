@@ -1,27 +1,39 @@
 # Project Nexus — Handoff & TODO
 
-## OPEN TASKS (checklist index, 2026-10-06)
-Details are in the sections below. `[!]` = needs a decision or a credential from Stooge.
+> **Platform direction (owner directive, 2026-11-29):** Nexus becomes an **all-in-one 3D card gaming platform** — MTG first, then Yu-Gi-Oh! and Pokémon TCG. Multi-game card data, renderers, decks and eventually multi-game rules.
 
-- [ ] Oracle suggestion chips and "Ask the Oracle to build one" show no example cards (LLM tool use or prompt; `apps/server/src/llm`, see "Requested — not started")
-- [ ] Finish `@nexus/engine` (stable GameState serialisation + `applyAction`), then swap the Duel mock store for it (one file: the store's actions)
-- [ ] Fix the 21 remaining lint warnings in the 3D scene (`BlackHole.tsx` `Math.random` in render, immutability, one set-state-in-effect)
-- [ ] Lazy-load the heavy views (Duel, Mind Mapper) so first paint does not need the whole 3D bundle (the `three-vendor` chunk is still 1.37 MB)
-- [ ] Polish: card browser first scroll lands mid-grid; `Card3D` texture cache never evicts (add an LRU); downsample `cloud_180.ply` (4.5 MB, ~8 s first paint); conversation transcript view
-- [ ] Move the root one-off scripts (`add_more_cards*.js`, `append_cards.js`, `rewrite*.js`, `expand.js`, `cmd_fix.js`, `fetch_bulk.js`, Mind Mapper generators) into `scripts/` after checking their relative paths
-- [ ] Verify live: the Cloudflare Pages build picks up the `API_BASE` fix and FreeTTS CORS works
-- [!] TTS is silent: create a freetts.org account and set `FREETTS_API_KEY` on Render (credential)
-## PLATFORM EXPANSION (Stooges' directive, 2026-11-29)
-Nexus becomes an **all-in-one 3D card gaming platform** — not MTG-only:
-- [ ] Add **Yu-Gi-Oh!** support: card data source (YGOProDeck API), card renderer for the TCG layout, Archive filters, deck building
-- [ ] Add **Pokémon TCG** support: card data source (pokemontcg.io API v2), card renderer, Archive filters, deck building
-- [ ] Generalise card data layer (`packages/card-data`) into a per-game adapter so MTG/YGO/Pokémon share one card model + search API (`/api/cards/search?game=…`)
-- [ ] Extend Duel to support game-specific rule sets — `@nexus/engine` should become multi-game (MTG first, then YGO, then Pokémon); Oracle should answer game-aware questions (`/api/oracle/ask` with a game context)
-- [ ] View/lobby design: a game selector in the UI (Oracle / Archive / Duel per game) — decide visual treatment (per-game theming vs separate lobbies)
+## OPEN TASKS (checklist index — sesh-ready; details in sections below; `[!]` = needs decision/credential)
 
-- [ ] Duel scope: 1-player vs Oracle AI only, or hot-seat too? How much rules depth for a first playable (suggested: creatures, lands, combat, basic targeted removal, no stack)? — **RECOMMENDED (triaged 2026-10-07): 1-player vs the Oracle AI first (hot-seat later); rules: creatures, lands, combat, basic targeted removal, no stack. Workers: take this answer, log a DECISION commit and build it.**
+### Platform expansion — all-in-one 3D card gaming (2026-11-29)
+- [ ] Refactor `packages/card-data` into a per-game adapter (shared `Card` model + `search?game=` param) so MTG/YGO/Pokémon share one search API (`apps/server/src`, `packages/card-data`) [M]
+- [ ] Add Yu-Gi-Oh! card source: fetch + normalise YGOProDeck API into the adapter's card model, extend `/api/cards/search?game=ygo` [M]
+- [ ] Add Pokémon TCG card source: fetch + normalise pokemontcg.io API v2 (needs `POKEMONTCG_API_KEY`, free) [M]
+- [ ] Card renderer for non-MTG layouts: YGO + Pokémon card frames in `Card3D`/Archive wall, per-game image URLs [M]
+- [ ] Archive per-game filters + deck building for YGO and Pokémon (DeckChat `/deck add` per game) [M]
+- [ ] Game selector UI in the Spine: Oracle / Archive / Duel scoped to a chosen game (per-game accent theming; no separate lobbies) [M]
+- [ ] Oracle game-awareness: `/api/oracle/ask` takes a game context; prompt restricted to that game's rules/keywords [S]
+- [ ] Multi-game rules engine: split `@nexus/engine` into a shared core + per-game rule modules (MTG first; YGO, Pokémon stubs) [L]
+- [ ] Duel play for YGO and Pokémon on the battlefield view, driven by their rule modules (after engine split) [L]
 
-Done 2026-10-06: added README, CI workflow (`.github/workflows/ci.yml`), lint now ignores `public/` and `dist/`, web bundle split so the 3D stack is its own cacheable chunk, removed the empty `New Text Document.txt`. Baseline: card-data tests 20/20, server and card-data typecheck clean, engine and web build clean.
+### Existing backlog
+- [ ] Oracle suggestion chips and "Ask the Oracle to build one" show no example cards — LLM not emitting card-search tool calls / `/deck add` lines; debug `apps/server/src/llm` prompt + tool use [M]
+- [ ] Finish `@nexus/engine`: stable GameState serialisation + `applyAction`, then swap the Duel mock store for it (one file: `useDuelStore` actions) [L]
+- [ ] Fix the 21 remaining lint warnings in the 3D scene (`BlackHole.tsx` Math.random in render, immutability, one set-state-in-effect) [S]
+- [ ] Lazy-load Duel + Mind Mapper views so first paint doesn't need the 1.37 MB `three-vendor` chunk [S]
+- [ ] Polish: Archive first scroll lands mid-grid; add LRU cap to `Card3D` texture cache; downsample `cloud_180.ply` (4.5 MB); conversation transcript view [M]
+- [ ] Move root one-off scripts (`add_more_cards*.js`, `append_cards.js`, `rewrite*.js`, `expand.js`, `cmd_fix.js`, `fetch_bulk.js`, Mind Mapper generators) into `scripts/` after checking relative paths [S]
+- [ ] Verify live: Cloudflare Pages build picked up the `API_BASE` fix and FreeTTS CORS works [S]
+- [ ] DECIDED (build it): Duel scope = 1-player vs Oracle AI first (hot-seat later); rules depth = creatures, lands, combat, basic targeted removal, no stack [L]
+- [!] TTS is silent: needs a freetts.org account + `FREETTS_API_KEY` on Render (credential, owner)
+
+## Inbox (agent-proposed)
+_(empty — sesh discovery adds here as `- [ ] **Title** [P1-P3] [lens] [size]`)_
+
+## Decisions made (review me)
+- 2026-11-29 — Platform expansion ordered: card-data adapter first, then YGO source, then Pokémon, then renderer/decks/UI; engine multi-game split last (it depends on the adapter). Per-game theming chosen over separate lobbies.
+
+## Done log
+- 2026-10-06: README, CI workflow, lint ignores `public/`/`dist/`, 3D vendor chunk split, removed stray `New Text Document.txt`. Baseline: card-data tests 20/20, server + card-data typecheck clean, engine + web build clean.
 
 ## Current State
 - **Backend**: Fastify on Render (`https://nexus-oracle-u6ra.onrender.com`).
