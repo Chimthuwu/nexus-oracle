@@ -11,6 +11,14 @@ Details are in the sections below. `[!]` = needs a decision or a credential from
 - [ ] Move the root one-off scripts (`add_more_cards*.js`, `append_cards.js`, `rewrite*.js`, `expand.js`, `cmd_fix.js`, `fetch_bulk.js`, Mind Mapper generators) into `scripts/` after checking their relative paths
 - [ ] Verify live: the Cloudflare Pages build picks up the `API_BASE` fix and FreeTTS CORS works
 - [!] TTS is silent: create a freetts.org account and set `FREETTS_API_KEY` on Render (credential)
+## PLATFORM EXPANSION (Stooges' directive, 2026-11-29)
+Nexus becomes an **all-in-one 3D card gaming platform** — not MTG-only:
+- [ ] Add **Yu-Gi-Oh!** support: card data source (YGOProDeck API), card renderer for the TCG layout, Archive filters, deck building
+- [ ] Add **Pokémon TCG** support: card data source (pokemontcg.io API v2), card renderer, Archive filters, deck building
+- [ ] Generalise card data layer (`packages/card-data`) into a per-game adapter so MTG/YGO/Pokémon share one card model + search API (`/api/cards/search?game=…`)
+- [ ] Extend Duel to support game-specific rule sets — `@nexus/engine` should become multi-game (MTG first, then YGO, then Pokémon); Oracle should answer game-aware questions (`/api/oracle/ask` with a game context)
+- [ ] View/lobby design: a game selector in the UI (Oracle / Archive / Duel per game) — decide visual treatment (per-game theming vs separate lobbies)
+
 - [ ] Duel scope: 1-player vs Oracle AI only, or hot-seat too? How much rules depth for a first playable (suggested: creatures, lands, combat, basic targeted removal, no stack)? — **RECOMMENDED (triaged 2026-10-07): 1-player vs the Oracle AI first (hot-seat later); rules: creatures, lands, combat, basic targeted removal, no stack. Workers: take this answer, log a DECISION commit and build it.**
 
 Done 2026-10-06: added README, CI workflow (`.github/workflows/ci.yml`), lint now ignores `public/` and `dist/`, web bundle split so the 3D stack is its own cacheable chunk, removed the empty `New Text Document.txt`. Baseline: card-data tests 20/20, server and card-data typecheck clean, engine and web build clean.
