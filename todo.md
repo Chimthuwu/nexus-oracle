@@ -5,7 +5,7 @@
 ## OPEN TASKS (checklist index — sesh-ready; details in sections below; `[!]` = needs decision/credential)
 
 ### Platform expansion — all-in-one 3D card gaming (2026-11-29)
-- [ ] Refactor `packages/card-data` into a per-game adapter (shared `Card` model + `search?game=` param) so MTG/YGO/Pokémon share one search API (`apps/server/src`, `packages/card-data`) [M]
+- [x] Refactor `packages/card-data` into a per-game adapter (shared `Card` model + `search?game=` param) so MTG/YGO/Pokémon share one search API (`apps/server/src`, `packages/card-data`) [M]
   Done when: A shared Card model and per-game adapters exist in packages/card-data, and the server search endpoint routes MTG, YGO, and Pokémon requests through search?game=. (planner)
 - [ ] Add Yu-Gi-Oh! card source: fetch + normalise YGOProDeck API into the adapter's card model, extend `/api/cards/search?game=ygo` [M]
   Done when: YGOProDeck data is fetched and normalised into the shared Card model, and /api/cards/search?game=ygo returns searchable Yu-Gi-Oh! cards. (planner)
@@ -43,6 +43,7 @@ _(empty — sesh discovery adds here as `- [ ] **Title** [P1-P3] [lens] [size]`)
 
 ## Decisions made (review me)
 - 2026-11-29 — Platform expansion ordered: card-data adapter first, then YGO source, then Pokémon, then renderer/decks/UI; engine multi-game split last (it depends on the adapter). Per-game theming chosen over separate lobbies.
+- 2026-12-03 — Should card-data retain MTG-only search or introduce a shared adapter registry? Chose shared `Card` adapter registry with MTG default and explicit game selection for backwards compatibility; checkpoint `a31627ddfb660c76d0e8f835170913626f93aed8`.
 
 ## Done log
 - 2026-10-06: README, CI workflow, lint ignores `public/`/`dist/`, 3D vendor chunk split, removed stray `New Text Document.txt`. Baseline: card-data tests 20/20, server + card-data typecheck clean, engine + web build clean.

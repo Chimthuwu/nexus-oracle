@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import type { SearchFilters } from "@nexus/card-data";
-import { MOCK_CARDS, searchCards } from "@nexus/card-data";
+import { getCardAdapter, type CardGame } from "@nexus/card-data";
 
 const COLOR_ENUM = ["W", "U", "B", "R", "G", "C"];
 
@@ -17,12 +17,18 @@ interface SearchQuery {
   colors?: string;
   type?: string;
   limit?: string;
+  game?: string;
 }
 
 export async function registerCardsRoutes(app: FastifyInstance): Promise<void> {
   // §4.4 — GET /api/cards/search?q=&colors=&type=&limit= → { cards: Card[] }
-  app.get<{ Querystring: SearchQuery }>("/search", async (request) => {
+  app.get<{ Querystring: SearchQuery }>("/search", async (request, reply) => {
     const q = (request.query.q ?? "").trim();
+    const game = (request.query.game ?? "mtg") as CardGame;
+    if (!["mtg", "ygo", "pokemon"].includes(game)) {
+      reply.code(400);
+      return { error: "game must be one of: mtg, ygo, pokemon" };
+    }
     const limitRaw = Number(request.query.limit);
     const limit = Number.isNaN(limitRaw) ? 10 : Math.min(Math.max(Math.floor(limitRaw), 1), 50000);
 
@@ -34,13 +40,18 @@ export async function registerCardsRoutes(app: FastifyInstance): Promise<void> {
       limit,
     };
 
-    const { data: cards, total } = searchCards(q, filters);
+    const { data: cards, total } = getCardAdapter(game).search(q, filters);
     return { cards, total };
   });
 
   // §4.4 — GET /api/cards/:id → a single Card
-  app.get<{ Params: { id: string } }>("/:id", async (request, reply) => {
-    const card = MOCK_CARDS.find((c) => c.id === request.params.id);
+  app.get<{ Params: { id: string }; Querystring: { game?: string } }>("/:id", async (request, reply) => {
+    const game = (request.query.game ?? "mtg") as CardGame;
+    if (!["mtg", "ygo", "pokemon"].includes(game)) {
+      reply.code(400);
+      return { error: "game must be one of: mtg, ygo, pokemon" };
+    }
+    const card = getCardAdapter(game).getById(request.params.id);
     if (!card) {
       reply.code(404);
       return { error: `no card with id ${request.params.id} in the archive` };

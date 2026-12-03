@@ -6,7 +6,11 @@ import { MOCK_CARDS } from "./mockData";
  * schema in TODO.txt §4.3 field-for-field (snake_case included) so the server
  * can hand tool-call arguments straight through without reshaping.
  */
+export type CardGame = "mtg" | "ygo" | "pokemon";
+
 export interface SearchFilters {
+  /** Game dataset to search. Defaults to MTG for existing callers. */
+  game?: CardGame;
   /** Required colors on the card's color identity. "C" means colorless. */
   colors?: Array<"W" | "U" | "B" | "R" | "G" | "C">;
   /** Substrings that must appear in the card's type line (e.g. "creature", "legendary"). */
@@ -89,6 +93,15 @@ export function searchCards(
   query: string,
   filters: SearchFilters = {},
 ): { data: Card[]; total: number } {
+  return searchGameCards(MOCK_CARDS, query, filters);
+}
+
+/** Search any game's normalized cards using the shared ranking/filter logic. */
+export function searchGameCards(
+  cards: readonly Card[],
+  query: string,
+  filters: SearchFilters = {},
+): { data: Card[]; total: number } {
   const limit = filters.limit ?? 3;
   const rawTokens = query
     .trim()
@@ -113,7 +126,7 @@ export function searchCards(
   const keywords = (filters.keywords ?? []).map((k) => k.toLowerCase()).filter(Boolean);
   const maxMv = filters.max_mana_value;
 
-  const matches = MOCK_CARDS.filter((card) => {
+  const matches = cards.filter((card) => {
     if (colors.length && !matchesColorFilter(card, colors)) return false;
     if (types.length) {
       const typeLine = card.typeLine.toLowerCase();
