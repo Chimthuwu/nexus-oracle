@@ -31,7 +31,8 @@
   Done when: @nexus/engine provides stable GameState serialisation and applyAction, and useDuelStore uses the engine for its actions instead of the mock store. (planner)
 - [ ] Fix the 21 remaining lint warnings in the 3D scene (`BlackHole.tsx` Math.random in render, immutability, one set-state-in-effect) [S]
   Done when: The 3D scene lint run reports zero warnings, including fixes for BlackHole.tsx Math.random during render, immutability violations, and set-state-in-effect. (planner)
-- [ ] Lazy-load Duel + Mind Mapper views so first paint doesn't need the 1.37 MB `three-vendor` chunk [S]
+- [x] Lazy-load Duel + Mind Mapper views so first paint doesn't need the 1.37 MB `three-vendor` chunk [S]
+  Done when: Duel and Mind Mapper scene modules are loaded dynamically only when their view is selected.
 - [ ] Polish: Archive first scroll lands mid-grid; add LRU cap to `Card3D` texture cache; downsample `cloud_180.ply` (4.5 MB); conversation transcript view [M]
 - [ ] Move root one-off scripts (`add_more_cards*.js`, `append_cards.js`, `rewrite*.js`, `expand.js`, `cmd_fix.js`, `fetch_bulk.js`, Mind Mapper generators) into `scripts/` after checking relative paths [S]
 - [ ] Verify live: Cloudflare Pages build picked up the `API_BASE` fix and FreeTTS CORS works [S]

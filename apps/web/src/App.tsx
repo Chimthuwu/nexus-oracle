@@ -1,4 +1,4 @@
-import { useEffect, useState, Suspense } from 'react';
+import { useEffect, useState, Suspense, lazy } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -7,9 +7,9 @@ import { CameraRig } from './scene/CameraRig';
 import { Effects } from './scene/Effects';
 import { CardMesh } from './scene/CardMesh';
 import { CardBrowser } from './scene/CardBrowser';
-import { Duel } from './scene/Duel';
+
 import { SpaceAssets } from './scene/SpaceAssets';
-import { MindMapper } from './scene/MindMapper';
+
 import { CommandBar } from './components/CommandBar';
 import { BrowserBar } from './components/BrowserBar';
 import { DuelHUD } from './components/DuelHUD';
@@ -22,6 +22,9 @@ import { InspectHUD } from './components/InspectHUD';
 import { ArchiveDeckPanel } from './components/ArchiveDeckPanel';
 import { Spine } from './components/Spine';
 import { useOracleStore } from './store/useOracleStore';
+
+const Duel = lazy(() => import('./scene/Duel').then((module) => ({ default: module.Duel })));
+const MindMapper = lazy(() => import('./scene/MindMapper').then((module) => ({ default: module.MindMapper })));
 
 function SceneContent() {
   const view = useOracleStore((state) => state.view);
