@@ -5,8 +5,9 @@
 ## OPEN TASKS (checklist index — sesh-ready; details in sections below; `[!]` = needs decision/credential)
 
 ### Platform expansion — all-in-one 3D card gaming (2026-11-29)
-- [x] Refactor `packages/card-data` into a per-game adapter (shared `Card` model + `search?game=` param) so MTG/YGO/Pokémon share one search API (`apps/server/src`, `packages/card-data`) [M]
+- [ ] Refactor `packages/card-data` into a per-game adapter (shared `Card` model + `search?game=` param) so MTG/YGO/Pokémon share one search API (`apps/server/src`, `packages/card-data`) [M]
   Done when: A shared Card model and per-game adapters exist in packages/card-data, and the server search endpoint routes MTG, YGO, and Pokémon requests through search?game=. (planner)
+  Review failed (attempt 1): Although the adapter registry and game routing exist, the YGO and Pokémon adapters use EMPTY_CARDS and explicitly defer their sources to follow-up tasks, so those searches do not provide working per-game data.
 - [ ] Add Yu-Gi-Oh! card source: fetch + normalise YGOProDeck API into the adapter's card model, extend `/api/cards/search?game=ygo` [M]
   Done when: YGOProDeck data is fetched and normalised into the shared Card model, and /api/cards/search?game=ygo returns searchable Yu-Gi-Oh! cards. (planner)
 - [ ] Add Pokémon TCG card source: fetch + normalise pokemontcg.io API v2 (needs `POKEMONTCG_API_KEY`, free) [M]
