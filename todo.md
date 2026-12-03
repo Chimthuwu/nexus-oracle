@@ -6,19 +6,31 @@
 
 ### Platform expansion — all-in-one 3D card gaming (2026-11-29)
 - [ ] Refactor `packages/card-data` into a per-game adapter (shared `Card` model + `search?game=` param) so MTG/YGO/Pokémon share one search API (`apps/server/src`, `packages/card-data`) [M]
+  Done when: A shared Card model and per-game adapters exist in packages/card-data, and the server search endpoint routes MTG, YGO, and Pokémon requests through search?game=. (planner)
 - [ ] Add Yu-Gi-Oh! card source: fetch + normalise YGOProDeck API into the adapter's card model, extend `/api/cards/search?game=ygo` [M]
+  Done when: YGOProDeck data is fetched and normalised into the shared Card model, and /api/cards/search?game=ygo returns searchable Yu-Gi-Oh! cards. (planner)
 - [ ] Add Pokémon TCG card source: fetch + normalise pokemontcg.io API v2 (needs `POKEMONTCG_API_KEY`, free) [M]
+  Done when: A pokemontcg.io API v2 adapter uses POKEMONTCG_API_KEY and returns normalised Pokémon cards through the shared card-data search API. (planner)
 - [ ] Card renderer for non-MTG layouts: YGO + Pokémon card frames in `Card3D`/Archive wall, per-game image URLs [M]
+  Done when: Card3D and the Archive wall render distinct YGO and Pokémon frames using each game's card image URLs. (planner)
 - [ ] Archive per-game filters + deck building for YGO and Pokémon (DeckChat `/deck add` per game) [M]
+  Done when: The Archive filters by selected game, and DeckChat accepts /deck add commands that add YGO and Pokémon cards to the corresponding deck. (planner)
 - [ ] Game selector UI in the Spine: Oracle / Archive / Duel scoped to a chosen game (per-game accent theming; no separate lobbies) [M]
+  Done when: The Spine provides Oracle, Archive, and Duel game selectors, scopes each view to the selected game, and applies per-game accent theming without separate lobbies. (planner)
 - [ ] Oracle game-awareness: `/api/oracle/ask` takes a game context; prompt restricted to that game's rules/keywords [S]
+  Done when: POST /api/oracle/ask accepts game context and generates responses constrained to that game's rules and keywords. (planner)
 - [ ] Multi-game rules engine: split `@nexus/engine` into a shared core + per-game rule modules (MTG first; YGO, Pokémon stubs) [L]
+  Done when: @nexus/engine exposes a shared core with separate MTG, YGO, and Pokémon rule modules, with MTG implemented and YGO/Pokémon stubs available. (planner)
 - [ ] Duel play for YGO and Pokémon on the battlefield view, driven by their rule modules (after engine split) [L]
+  Done when: The battlefield Duel view supports YGO and Pokémon actions through their corresponding engine rule modules. (planner)
 
 ### Existing backlog
 - [ ] Oracle suggestion chips and "Ask the Oracle to build one" show no example cards — LLM not emitting card-search tool calls / `/deck add` lines; debug `apps/server/src/llm` prompt + tool use [M]
+  Done when: Oracle suggestion chips and “Ask the Oracle to build one” produce card-search tool calls or /deck add lines, with the LLM prompt and tools updated accordingly. (planner)
 - [ ] Finish `@nexus/engine`: stable GameState serialisation + `applyAction`, then swap the Duel mock store for it (one file: `useDuelStore` actions) [L]
+  Done when: @nexus/engine provides stable GameState serialisation and applyAction, and useDuelStore uses the engine for its actions instead of the mock store. (planner)
 - [ ] Fix the 21 remaining lint warnings in the 3D scene (`BlackHole.tsx` Math.random in render, immutability, one set-state-in-effect) [S]
+  Done when: The 3D scene lint run reports zero warnings, including fixes for BlackHole.tsx Math.random during render, immutability violations, and set-state-in-effect. (planner)
 - [ ] Lazy-load Duel + Mind Mapper views so first paint doesn't need the 1.37 MB `three-vendor` chunk [S]
 - [ ] Polish: Archive first scroll lands mid-grid; add LRU cap to `Card3D` texture cache; downsample `cloud_180.ply` (4.5 MB); conversation transcript view [M]
 - [ ] Move root one-off scripts (`add_more_cards*.js`, `append_cards.js`, `rewrite*.js`, `expand.js`, `cmd_fix.js`, `fetch_bulk.js`, Mind Mapper generators) into `scripts/` after checking relative paths [S]
