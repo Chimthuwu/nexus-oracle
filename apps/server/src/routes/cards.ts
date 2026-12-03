@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { SearchFilters } from "@nexus/card-data";
-import { getCardAdapter, type CardGame } from "@nexus/card-data";
+import { fetchYgoCards, getCardAdapter, type CardGame } from "@nexus/card-data";
+import { searchGameCards } from "@nexus/card-data";
 
 const COLOR_ENUM = ["W", "U", "B", "R", "G", "C"];
 
@@ -40,7 +41,9 @@ export async function registerCardsRoutes(app: FastifyInstance): Promise<void> {
       limit,
     };
 
-    const { data: cards, total } = getCardAdapter(game).search(q, filters);
+    const { data: cards, total } = game === "ygo"
+      ? searchGameCards(await fetchYgoCards(q), q, filters)
+      : getCardAdapter(game).search(q, filters);
     return { cards, total };
   });
 
