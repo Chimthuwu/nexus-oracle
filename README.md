@@ -1,10 +1,21 @@
 # Nexus
 
+<div align="center">
+
+### [▶ Open the live app](https://nexus-oracle.pages.dev/)
+
+<img src="docs/screenshots/oracle.png" alt="The Oracle" width="900">
+
+
+<img src="docs/screenshots/mind-mapper.png" alt="Mind Mapper" width="900">
+
+</div>
+
 An immersive, fully 3D Magic: The Gathering companion. Talk to **the Oracle**, browse all ~31,700 cards on a curved 3D wall,
 and (in progress) play a duel, all rendered in WebGL with React Three Fiber.
 
 > Status: working prototype. Oracle chat, the Archive card browser and Mind Mapper work; the Duel view runs on a local mock
-> while the rules engine is built. Private repo.
+> while the rules engine is built.
 
 ## What is in it
 
